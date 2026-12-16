@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "cobaltype": {
+      "command": "/Applications/Cobaltype.app/Contents/Resources/bin/cobaltype-mcp",
+      "args": []
+    }
+  }
+}
