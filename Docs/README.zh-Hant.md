@@ -27,6 +27,16 @@
     <br><strong>智慧去背</strong><br>分離主體，檢查透明邊緣。
   </td>
   <td width="50%" valign="top">
+    <a href="Screenshots/provenance.jpg"><img src="Screenshots/provenance.jpg" alt="AI 來源審核" width="100%"></a>
+    <br><strong>AI 來源審核</strong><br>檢查 AI 生成聲明、C2PA 簽章與簽發者信任狀態。
+  </td>
+</tr>
+<tr>
+  <td width="50%" valign="top">
+    <a href="Screenshots/lossless.jpg"><img src="Screenshots/lossless.jpg" alt="圖片無損壓縮" width="100%"></a>
+    <br><strong>圖片無損壓縮</strong><br>保留原始尺寸，逐像素比對壓縮結果。
+  </td>
+  <td width="50%" valign="top">
     <a href="Screenshots/alpine-studio.jpg"><img src="Screenshots/alpine-studio.jpg" alt="圖文排版" width="100%"></a>
     <br><strong>圖文排版</strong><br>為圖片加上標題、邊框和署名。
   </td>
@@ -41,9 +51,39 @@
     <br><strong>動畫逐格檢視</strong><br>逐格檢視 GIF，擷取需要的畫面。
   </td>
 </tr>
+<tr>
+  <td width="50%" valign="top">
+    <a href="Screenshots/resize.jpg"><img src="Screenshots/resize.jpg" alt="尺寸調整" width="100%"></a>
+    <br><strong>尺寸調整</strong><br>依寬高、百分比或最長邊批次縮放。
+  </td>
+  <td width="50%" valign="top">
+    <a href="Screenshots/convert.jpg"><img src="Screenshots/convert.jpg" alt="格式轉換" width="100%"></a>
+    <br><strong>格式轉換</strong><br>轉換 PNG、JPEG、HEIC 等格式並預覽結果。
+  </td>
+</tr>
+<tr>
+  <td width="50%" valign="top">
+    <a href="Screenshots/crop.jpg"><img src="Screenshots/crop.jpg" alt="裁切與旋轉" width="100%"></a>
+    <br><strong>裁切與旋轉</strong><br>依比例構圖、旋轉或翻轉影像。
+  </td>
+  <td width="50%" valign="top">
+    <a href="Screenshots/redacted.jpg"><img src="Screenshots/redacted.jpg" alt="隱私遮蔽" width="100%"></a>
+    <br><strong>隱私遮蔽</strong><br>在本機掃描敏感資訊，手動補選遺漏區域。
+  </td>
+</tr>
+<tr>
+  <td width="50%" valign="top">
+    <a href="Screenshots/platform.jpg"><img src="Screenshots/platform.jpg" alt="多規格素材包" width="100%"></a>
+    <br><strong>多規格素材包</strong><br>一次匯出多種封面、分享圖和應用程式圖示。
+  </td>
+  <td width="50%" valign="top">
+    <a href="Screenshots/delivery.jpg"><img src="Screenshots/delivery.jpg" alt="配方流程" width="100%"></a>
+    <br><strong>配方流程</strong><br>串接隱私遮蔽、排版、壓縮與畫質檢查。
+  </td>
+</tr>
 </table>
 
-**[全部 12 個模組 · 16 張截圖 →](Gallery.md)**
+**[全部 12 個模組 · 17 張截圖 →](Gallery.md)**
 
 ## 命令列與 AI 用戶端
 

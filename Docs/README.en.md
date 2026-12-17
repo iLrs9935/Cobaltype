@@ -27,6 +27,16 @@ Open the DMG and drag Cobaltype to Applications. Use the globe in the toolbar to
     <br><strong>Subject cutout</strong><br>Check a subject against transparency.
   </td>
   <td width="50%" valign="top">
+    <a href="Screenshots/provenance.jpg"><img src="Screenshots/provenance.jpg" alt="AI & provenance" width="100%"></a>
+    <br><strong>AI & provenance</strong><br>Inspect AI disclosures, C2PA signatures and issuer trust.
+  </td>
+</tr>
+<tr>
+  <td width="50%" valign="top">
+    <a href="Screenshots/lossless.jpg"><img src="Screenshots/lossless.jpg" alt="Lossless image compression" width="100%"></a>
+    <br><strong>Lossless image compression</strong><br>Preserve dimensions and verify every decoded pixel.
+  </td>
+  <td width="50%" valign="top">
     <a href="Screenshots/alpine-studio.jpg"><img src="Screenshots/alpine-studio.jpg" alt="Editorial Studio" width="100%"></a>
     <br><strong>Editorial Studio</strong><br>Add a title, frame and byline.
   </td>
@@ -41,9 +51,39 @@ Open the DMG and drag Cobaltype to Applications. Use the globe in the toolbar to
     <br><strong>Frame Inspector</strong><br>Step through a GIF and export a frame.
   </td>
 </tr>
+<tr>
+  <td width="50%" valign="top">
+    <a href="Screenshots/resize.jpg"><img src="Screenshots/resize.jpg" alt="Resize" width="100%"></a>
+    <br><strong>Resize</strong><br>Scale images by dimensions, percentage or longest edge.
+  </td>
+  <td width="50%" valign="top">
+    <a href="Screenshots/convert.jpg"><img src="Screenshots/convert.jpg" alt="Convert" width="100%"></a>
+    <br><strong>Convert</strong><br>Preview conversions between PNG, JPEG, HEIC and more.
+  </td>
+</tr>
+<tr>
+  <td width="50%" valign="top">
+    <a href="Screenshots/crop.jpg"><img src="Screenshots/crop.jpg" alt="Crop & rotate" width="100%"></a>
+    <br><strong>Crop & rotate</strong><br>Frame a subject, rotate the image or flip it.
+  </td>
+  <td width="50%" valign="top">
+    <a href="Screenshots/redacted.jpg"><img src="Screenshots/redacted.jpg" alt="Privacy redaction" width="100%"></a>
+    <br><strong>Privacy redaction</strong><br>Scan locally and mark missed details by hand.
+  </td>
+</tr>
+<tr>
+  <td width="50%" valign="top">
+    <a href="Screenshots/platform.jpg"><img src="Screenshots/platform.jpg" alt="Platform packs" width="100%"></a>
+    <br><strong>Platform packs</strong><br>Export cover images, social cards and app icons.
+  </td>
+  <td width="50%" valign="top">
+    <a href="Screenshots/delivery.jpg"><img src="Screenshots/delivery.jpg" alt="Recipes" width="100%"></a>
+    <br><strong>Recipes</strong><br>Chain redaction, framing, compression and quality checks.
+  </td>
+</tr>
 </table>
 
-**[All 12 modules · 16 screenshots →](Gallery.md)**
+**[All 12 modules · 17 screenshots →](Gallery.md)**
 
 ## CLI and MCP
 

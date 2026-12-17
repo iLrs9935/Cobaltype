@@ -27,6 +27,16 @@
     <br><strong>智能抠图</strong><br>分离主体，检查透明边缘。
   </td>
   <td width="50%" valign="top">
+    <a href="Docs/Screenshots/provenance.jpg"><img src="Docs/Screenshots/provenance.jpg" alt="AI 来源审核" width="100%"></a>
+    <br><strong>AI 来源审核</strong><br>检查 AI 生成声明、C2PA 签名和签发者信任状态。
+  </td>
+</tr>
+<tr>
+  <td width="50%" valign="top">
+    <a href="Docs/Screenshots/lossless.jpg"><img src="Docs/Screenshots/lossless.jpg" alt="图片无损压缩" width="100%"></a>
+    <br><strong>图片无损压缩</strong><br>保持原始尺寸，逐像素核对压缩结果。
+  </td>
+  <td width="50%" valign="top">
     <a href="Docs/Screenshots/alpine-studio.jpg"><img src="Docs/Screenshots/alpine-studio.jpg" alt="图文排版" width="100%"></a>
     <br><strong>图文排版</strong><br>为图片加上标题、边框和署名。
   </td>
@@ -41,9 +51,39 @@
     <br><strong>动态图逐帧</strong><br>逐帧查看 GIF，提取需要的画面。
   </td>
 </tr>
+<tr>
+  <td width="50%" valign="top">
+    <a href="Docs/Screenshots/resize.jpg"><img src="Docs/Screenshots/resize.jpg" alt="尺寸调整" width="100%"></a>
+    <br><strong>尺寸调整</strong><br>按宽高、百分比或最长边批量缩放。
+  </td>
+  <td width="50%" valign="top">
+    <a href="Docs/Screenshots/convert.jpg"><img src="Docs/Screenshots/convert.jpg" alt="格式转换" width="100%"></a>
+    <br><strong>格式转换</strong><br>转换 PNG、JPEG、HEIC 等格式，预览输出效果。
+  </td>
+</tr>
+<tr>
+  <td width="50%" valign="top">
+    <a href="Docs/Screenshots/crop.jpg"><img src="Docs/Screenshots/crop.jpg" alt="裁剪与旋转" width="100%"></a>
+    <br><strong>裁剪与旋转</strong><br>按比例构图，旋转或翻转画面。
+  </td>
+  <td width="50%" valign="top">
+    <a href="Docs/Screenshots/redacted.jpg"><img src="Docs/Screenshots/redacted.jpg" alt="隐私脱敏" width="100%"></a>
+    <br><strong>隐私脱敏</strong><br>本地扫描敏感信息，手动补选漏检区域。
+  </td>
+</tr>
+<tr>
+  <td width="50%" valign="top">
+    <a href="Docs/Screenshots/platform.jpg"><img src="Docs/Screenshots/platform.jpg" alt="多规格资产包" width="100%"></a>
+    <br><strong>多规格资产包</strong><br>一次导出多种封面、分享图和应用图标。
+  </td>
+  <td width="50%" valign="top">
+    <a href="Docs/Screenshots/delivery.jpg"><img src="Docs/Screenshots/delivery.jpg" alt="配方流水线" width="100%"></a>
+    <br><strong>配方流水线</strong><br>将脱敏、排版、压缩和画质审核串成一套流程。
+  </td>
+</tr>
 </table>
 
-**[全部 12 个模块 · 16 张截图 →](Docs/Gallery.md)**
+**[全部 12 个模块 · 17 张截图 →](Docs/Gallery.md)**
 
 ## 命令行与 AI 客户端
 

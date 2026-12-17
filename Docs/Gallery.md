@@ -2,7 +2,7 @@
 
 [简体中文](../README.md) · [繁體中文](README.zh-Hant.md) · [English](README.en.md) · [日本語](README.ja.md)　 /　 [下载 Mac 版](https://github.com/iLrs9935/Cobaltype/releases/latest)
 
-**12 个模块，16 张实机截图。** 以下画面来自 macOS 上运行的 Cobaltype 2.0.0。点击任意截图可查看大图。横幅、翠鸟和雪山素材由 ImageGen 生成，报名单使用虚构信息。
+**12 个模块，17 张实机截图。** 以下画面来自 macOS 上运行的 Cobaltype 2.0.0。点击任意截图可查看大图。横幅、翠鸟和雪山素材由 ImageGen 生成，报名单使用虚构信息。
 
 [压缩与画质](#compare) · [裁剪与排版](#create) · [隐私与来源](#review) · [批量交付](#publish) · [逐帧与自动化](#automate) · [四种语言](#languages)
 
@@ -14,7 +14,11 @@
 
 [![原图与 200 KB JPEG 的滑动对比](Screenshots/compress-zh-Hans.jpg)](Screenshots/compress-zh-Hans.jpg)
 
-**02　质量实验室**　对照压缩前后的图片，查看差异集中的区域。这次同尺寸对比的 SSIM 为 0.9884，PSNR 为 35.62 dB。热力图放大了像素差异，方便定位细节损失。
+**无损压缩 · Lossless compression**　同一张翠鸟原图，切换到纯无损优化后，PNG 文件缩小了约 10%。解码后的尺寸和像素值均与原图一致。
+
+[![PNG 纯无损优化与像素一致性检查](Screenshots/lossless.jpg)](Screenshots/lossless.jpg)
+
+**02　质量实验室**　对照压缩前后的图片，查看差异集中的区域。上面 200 KB JPEG 与原图的同尺寸对比的 SSIM 为 0.9884，PSNR 为 35.62 dB。热力图放大了像素差异，方便定位细节损失。
 
 [![质量实验室显示翠鸟羽毛和树枝上的像素差异](Screenshots/quality.jpg)](Screenshots/quality.jpg)
 
