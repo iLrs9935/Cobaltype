@@ -1,0 +1,60 @@
+<p align="center"><a href="../README.md">简体中文</a> &nbsp; · &nbsp; <a href="README.zh-Hant.md">繁體中文</a> &nbsp; · &nbsp; <strong>English</strong> &nbsp; · &nbsp; <a href="README.ja.md">日本語</a></p>
+
+<img src="Cover.jpg" alt="Cobaltype · 钴印" width="100%">
+
+<p align="center">A native Mac app for compressing photos, redacting screenshots and exporting multiple sizes. All three workflows run locally.</p>
+
+<p align="center">
+  <strong><a href="https://github.com/iLrs9935/Cobaltype/releases/download/v2.0.0/Cobaltype-2.0.0-macOS-universal.dmg">Download for Mac ↓</a></strong> &nbsp; · &nbsp;
+  <a href="Gallery.md">Screenshots</a> &nbsp; · &nbsp;
+  <a href="https://github.com/iLrs9935/Cobaltype/releases/download/v2.0.0/Cobaltype-2.0.0-CLI-MCP-macOS-universal.zip">CLI + MCP</a> &nbsp; · &nbsp;
+  <a href="https://github.com/iLrs9935/Cobaltype/releases/tag/v2.0.0">v2.0.0</a>
+  <br><sub>macOS 14+ &nbsp; · &nbsp; Apple Silicon &amp; Intel &nbsp; · &nbsp; <a href="https://github.com/iLrs9935/Cobaltype/releases/download/v2.0.0/SHA256SUMS.txt">SHA-256</a></sub>
+</p>
+
+Open the DMG and drag Cobaltype to Applications. Use the globe in the toolbar to change languages. This build is ad hoc signed and has not been notarized by Apple. macOS may block the first launch.
+
+[![Cobaltype · English · 2.13 MB → 200 KB](Screenshots/compress-en.jpg)](Screenshots/compress-en.jpg)
+
+**2.13 MB → 200 KB** &nbsp; This PNG became a JPEG at the original 1536 × 1024 resolution, reducing file size by 90.8%. Drag the divider in the app to compare feather detail. [Try the sample image](https://raw.githubusercontent.com/iLrs9935/Cobaltype/main/Docs/Samples/Kingfisher.png)
+
+## Inside the app
+
+<table>
+<tr>
+  <td width="50%" valign="top">
+    <a href="Screenshots/cutout.jpg"><img src="Screenshots/cutout.jpg" alt="Subject cutout" width="100%"></a>
+    <br><strong>Subject cutout</strong><br>Check a subject against transparency.
+  </td>
+  <td width="50%" valign="top">
+    <a href="Screenshots/alpine-studio.jpg"><img src="Screenshots/alpine-studio.jpg" alt="Editorial Studio" width="100%"></a>
+    <br><strong>Editorial Studio</strong><br>Add a title, frame and byline.
+  </td>
+</tr>
+<tr>
+  <td width="50%" valign="top">
+    <a href="Screenshots/quality.jpg"><img src="Screenshots/quality.jpg" alt="Quality Lab" width="100%"></a>
+    <br><strong>Quality Lab</strong><br>Locate changes with a difference heatmap.
+  </td>
+  <td width="50%" valign="top">
+    <a href="Screenshots/frames.jpg"><img src="Screenshots/frames.jpg" alt="Frame Inspector" width="100%"></a>
+    <br><strong>Frame Inspector</strong><br>Step through a GIF and export a frame.
+  </td>
+</tr>
+</table>
+
+**[All 12 modules · 16 screenshots →](Gallery.md)**
+
+## CLI and MCP
+
+The app bundles a CLI and 18 MCP tools. Save the sample in your working directory to reproduce the compression and quality check.
+
+```bash
+cli=/Applications/Cobaltype.app/Contents/Resources/bin/cobaltype
+"$cli" --lang en compress Kingfisher.png -t 200KB -f jpeg -o bird.jpg
+"$cli" --lang en quality Kingfisher.png bird.jpg --heatmap diff.png
+```
+
+[MCP JSON](../mcp-config.example.json) · [CLI & MCP Reference](../AGENTS.md) · [Build guide (中文)](Guide.md) · [Audit and limitations (中文)](../AUDIT.md)
+
+Processing is offline by default. Online C2PA certificate checks are opt-in. Review redactions before sharing.

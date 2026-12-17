@@ -1,0 +1,60 @@
+<p align="center"><a href="../README.md">简体中文</a> &nbsp; · &nbsp; <strong>繁體中文</strong> &nbsp; · &nbsp; <a href="README.en.md">English</a> &nbsp; · &nbsp; <a href="README.ja.md">日本語</a></p>
+
+<img src="Cover.jpg" alt="Cobaltype · 钴印" width="100%">
+
+<p align="center">鈷印是原生 Mac 影像工具。壓縮相片、遮蓋截圖中的個人資料、批次輸出不同尺寸，都能在本機完成。</p>
+
+<p align="center">
+  <strong><a href="https://github.com/iLrs9935/Cobaltype/releases/download/v2.0.0/Cobaltype-2.0.0-macOS-universal.dmg">下載 Mac 版 ↓</a></strong> &nbsp; · &nbsp;
+  <a href="Gallery.md">介面圖集</a> &nbsp; · &nbsp;
+  <a href="https://github.com/iLrs9935/Cobaltype/releases/download/v2.0.0/Cobaltype-2.0.0-CLI-MCP-macOS-universal.zip">CLI + MCP</a> &nbsp; · &nbsp;
+  <a href="https://github.com/iLrs9935/Cobaltype/releases/tag/v2.0.0">v2.0.0</a>
+  <br><sub>macOS 14+ &nbsp; · &nbsp; Apple Silicon &amp; Intel &nbsp; · &nbsp; <a href="https://github.com/iLrs9935/Cobaltype/releases/download/v2.0.0/SHA256SUMS.txt">SHA-256</a></sub>
+</p>
+
+打開 DMG，將 Cobaltype 拖進「應用程式」。點選工具列的地球圖示即可切換語言。此版本採用臨時簽署，未經 Apple 公證。macOS 可能會阻擋首次啟動。
+
+[![Cobaltype · 繁體中文 · 2.13 MB → 200 KB](Screenshots/compress-zh-Hant.jpg)](Screenshots/compress-zh-Hant.jpg)
+
+**2.13 MB → 200 KB** &nbsp; 這張翠鳥圖從 PNG 轉成 JPEG，保留原始尺寸 1536 × 1024，檔案縮小了 90.8%。拖曳畫布分隔線即可比較羽毛細節。 [下載範例圖片](https://raw.githubusercontent.com/iLrs9935/Cobaltype/main/Docs/Samples/Kingfisher.png)
+
+## 工作區一覽
+
+<table>
+<tr>
+  <td width="50%" valign="top">
+    <a href="Screenshots/cutout.jpg"><img src="Screenshots/cutout.jpg" alt="智慧去背" width="100%"></a>
+    <br><strong>智慧去背</strong><br>分離主體，檢查透明邊緣。
+  </td>
+  <td width="50%" valign="top">
+    <a href="Screenshots/alpine-studio.jpg"><img src="Screenshots/alpine-studio.jpg" alt="圖文排版" width="100%"></a>
+    <br><strong>圖文排版</strong><br>為圖片加上標題、邊框和署名。
+  </td>
+</tr>
+<tr>
+  <td width="50%" valign="top">
+    <a href="Screenshots/quality.jpg"><img src="Screenshots/quality.jpg" alt="畫質檢驗" width="100%"></a>
+    <br><strong>畫質檢驗</strong><br>用差異熱圖找出壓縮造成的失真。
+  </td>
+  <td width="50%" valign="top">
+    <a href="Screenshots/frames.jpg"><img src="Screenshots/frames.jpg" alt="動畫逐格檢視" width="100%"></a>
+    <br><strong>動畫逐格檢視</strong><br>逐格檢視 GIF，擷取需要的畫面。
+  </td>
+</tr>
+</table>
+
+**[全部 12 個模組 · 16 張截圖 →](Gallery.md)**
+
+## 命令列與 AI 用戶端
+
+應用程式內含 CLI 和 18 個 MCP 工具。將範例圖片存到目前的目錄，就能執行以下指令來壓縮並檢查畫質。
+
+```bash
+cli=/Applications/Cobaltype.app/Contents/Resources/bin/cobaltype
+"$cli" --lang zh-Hant compress Kingfisher.png -t 200KB -f jpeg -o bird.jpg
+"$cli" --lang zh-Hant quality Kingfisher.png bird.jpg --heatmap diff.png
+```
+
+[MCP JSON](../mcp-config.example.json) · [CLI & MCP Reference](../AGENTS.md) · [建置與使用指南（簡中）](Guide.md) · [功能稽核與限制](../AUDIT.md)
+
+預設離線處理。C2PA 線上憑證檢查需手動啟用。自動遮蔽可能漏掉部分資料，分享前請再次檢查。

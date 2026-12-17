@@ -29,7 +29,7 @@
 | 四语言版本 | 简体中文、繁體中文、English、日本語各 1,060 条资源。核对键、占位符、换行和区域回退，实测主窗口语言切换。检查两套 CLI 的 17 个子命令帮助和独立目录资源加载。 |
 | 分发和协议 | 构建应用、CLI、MCP 并验证临时签名。在独立目录及应用包内分别通过 `cobaltype mcp` 与 `cobaltype-mcp` 初始化、发送通知、列出 18 个工具并执行 ping。 |
 
-复测命令见 [README](README.md)。核心测试位于 [Tests/CobaltypeCoreTests](Tests/CobaltypeCoreTests)，界面状态测试位于 [Tests/CobaltypeAppTests](Tests/CobaltypeAppTests)。
+复测命令见[构建与使用指南](Docs/Guide.md)。核心测试位于 [Tests/CobaltypeCoreTests](Tests/CobaltypeCoreTests)，界面状态测试位于 [Tests/CobaltypeAppTests](Tests/CobaltypeAppTests)。
 
 ## 使用边界与待验证项
 
