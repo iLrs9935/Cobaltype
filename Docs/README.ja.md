@@ -5,11 +5,11 @@
 <p align="center">Mac のための画像ツール。写真の圧縮、スクリーンショットの個人情報のマスキング、複数サイズへの一括書き出しを Mac 上で行えます。</p>
 
 <p align="center">
-  <strong><a href="https://github.com/iLrs9935/Cobaltype/releases/download/v2.0.0/Cobaltype-2.0.0-macOS-universal.dmg">Mac 版をダウンロード ↓</a></strong> &nbsp; · &nbsp;
+  <strong><a href="https://github.com/iLrs9935/Cobaltype/releases/download/v2.1.0/Cobaltype-2.1.0-macOS-universal.dmg">Mac 版をダウンロード ↓</a></strong> &nbsp; · &nbsp;
   <a href="Gallery.md">画面一覧</a> &nbsp; · &nbsp;
-  <a href="https://github.com/iLrs9935/Cobaltype/releases/download/v2.0.0/Cobaltype-2.0.0-CLI-MCP-macOS-universal.zip">CLI + MCP</a> &nbsp; · &nbsp;
-  <a href="https://github.com/iLrs9935/Cobaltype/releases/tag/v2.0.0">v2.0.0</a>
-  <br><sub>macOS 14+ &nbsp; · &nbsp; Apple Silicon &amp; Intel &nbsp; · &nbsp; <a href="https://github.com/iLrs9935/Cobaltype/releases/download/v2.0.0/SHA256SUMS.txt">SHA-256</a></sub>
+  <a href="https://github.com/iLrs9935/Cobaltype/releases/download/v2.1.0/Cobaltype-2.1.0-CLI-MCP-macOS-universal.zip">CLI + MCP</a> &nbsp; · &nbsp;
+  <a href="https://github.com/iLrs9935/Cobaltype/releases/tag/v2.1.0">v2.1.0</a>
+  <br><sub>macOS 14+ &nbsp; · &nbsp; Apple Silicon &amp; Intel &nbsp; · &nbsp; <a href="https://github.com/iLrs9935/Cobaltype/releases/download/v2.1.0/SHA256SUMS.txt">SHA-256</a></sub>
 </p>
 
 DMG を開き、Cobaltype を「アプリケーション」にドラッグします。ツールバーの地球アイコンで言語を切り替えられます。このバージョンはアドホック署名で、Apple の公証を受けていません。初回起動時に macOS が起動をブロックする場合があります。
@@ -28,7 +28,7 @@ DMG を開き、Cobaltype を「アプリケーション」にドラッグしま
   </td>
   <td width="50%" valign="top">
     <a href="Screenshots/provenance.jpg"><img src="Screenshots/provenance.jpg" alt="AI・来歴の検証" width="100%"></a>
-    <br><strong>AI・来歴の検証</strong><br>AI 生成の申告、C2PA 署名、発行元の信頼性を確認。
+    <br><strong>AI・来歴の検証</strong><br>生成元と配信元を区別し、可視透かしと C2PA 署名を確認。
   </td>
 </tr>
 <tr>
@@ -85,6 +85,8 @@ DMG を開き、Cobaltype を「アプリケーション」にドラッグしま
 
 **[全 12 機能と 17 枚のスクリーンショット →](Gallery.md)**
 
+**AI・来歴の検証**　GB 45438—2025 の AIGC 申告を読み取り、即夢、Kling、Doubao などを示す文字を検出します。申告も画像内の文字も書き換えられます。Google の不可視透かしを調べるには、レポートから [SynthID](https://synthid.com/) を開き、ご自身で画像を選択してください。
+
 ## CLI と MCP
 
 アプリには CLI と 18 個の MCP ツールが付属します。サンプル画像を作業ディレクトリに保存してから、次のコマンドで圧縮と画質検証を試せます。
@@ -93,6 +95,7 @@ DMG を開き、Cobaltype を「アプリケーション」にドラッグしま
 cli=/Applications/Cobaltype.app/Contents/Resources/bin/cobaltype
 "$cli" --lang ja compress Kingfisher.png -t 200KB -f jpeg -o bird.jpg
 "$cli" --lang ja quality Kingfisher.png bird.jpg --heatmap diff.png
+"$cli" --lang ja forensics Kingfisher.png --json
 ```
 
 [MCP JSON](../mcp-config.example.json) · [CLI & MCP Reference](../AGENTS.md) · [ビルド手順（中国語）](Guide.md) · [検証結果と制限事項（中国語）](../AUDIT.md)

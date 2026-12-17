@@ -19,6 +19,25 @@ struct WorkspaceTests {
         return WorkspaceImageItem(sourceURL: nil, fileName: "example.png", loaded: loaded, thumbnail: image, originalPreview: image)
     }
 
+    @Test("A provenance report cannot follow a selection or survive a module switch")
+    func provenanceSelection() async throws {
+        let model = WorkspaceViewModel()
+        model.forensicsRunStats = false
+        model.forensicsRunWatermarkOCR = false
+        let first = try sampleItem(), second = try sampleItem()
+        model.items = [first, second]
+        model.selectedItemID = first.id
+        model.activeModule = .aiForensics
+        await model.forensicsTask?.value
+        #expect(model.forensicsReport?.aigcLayer != nil)
+        model.selectedItemID = second.id
+        #expect(model.forensicsReport == nil && model.forensicsIsAuditing)
+        let previous = model.forensicsTask
+        model.activeModule = .platformPack
+        await previous?.value
+        #expect(model.forensicsReport == nil && !model.forensicsIsAuditing)
+    }
+
     @Test("Export and copy require a completed result produced by the selected module")
     func outputIsolation() throws {
         let item = try sampleItem()

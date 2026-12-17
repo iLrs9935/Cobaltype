@@ -7,7 +7,7 @@
 
 ## 1. Quick Facts & Invariants
 
-- **Product Identity**: Native macOS **Local-first Visual Asset Workstation** (`v2.0.0`) for humans and AI Agents.
+- **Product Identity**: Native macOS **Local-first Visual Asset Workstation** (`v2.1.0`) for humans and AI Agents.
 - **Platform**: Native macOS 14+ (Apple Silicon / Intel), Swift 6 (`swift-tools-version: 6.0`).
 - **Native Frameworks + Official C2PA**: `ImageIO`, `CoreGraphics`, `CoreImage`, `Accelerate` (`vImage`, `vDSP`), `Vision`, `UniformTypeIdentifiers`, `SwiftUI`, `AppKit`, system `zlib` (`-lz`), plus vendored official universal macOS `c2pa-rs v0.92.5` (`Vendor/C2PA/C2PAC.xcframework`) for real cryptographic C2PA verification. Never introduce Python/Node/ImageMagick/pngquant runtime dependencies or unauthorized cloud uploads.
 - **Four Delivery Surfaces Sharing One Engine**:
@@ -16,7 +16,7 @@
   3. `CobaltypeCLI` (`dist/bin/cobaltype`) — scriptable CLI with `--json` mode, exit codes, and `cobaltype mcp` subcommand.
   4. `CobaltypeMCP` + `CobaltypeMCPExecutable` (`dist/bin/cobaltype-mcp`) — standard MCP JSON-RPC 2.0 stdio server exposing **18 task-oriented tools**.
 - **Localization**: Use `L("…")` with numbered placeholders and update all four catalogs in `Sources/CobaltypeCore/Resources/`. GUI preferences are stored under `CobaltypeLanguage`. For CLI, use `cobaltype --lang en <command>`. CLI/MCP also accept `COBALTYPE_LANG` (`zh-Hans`, `zh-Hant`, `en`, `ja`). Keep protocol identifiers stable.
-- **Current Version**: `2.0.0` (keep `CobaltypeCLI.version`, `CobaltypeMCPServer.serverVersion`, and `Scripts/build_app.sh` `CFBundleShortVersionString` synchronized).
+- **Current Version**: `2.1.0` (keep `CobaltypeCLI.version`, `CobaltypeMCPServer.serverVersion`, and `Scripts/build_app.sh` `CFBundleShortVersionString` synchronized).
 - **Distribution Discipline**: Keep CLI/MCP binaries bundled inside `dist/bin/` and `Cobaltype.app/Contents/Resources/bin/` alongside `libc2pa_c.dylib`; never pollute global `PATH` or install background system services.
 
 ---
@@ -88,7 +88,9 @@ Sources/
 │   ├── Animation/
 │   │   └── FrameInspectorEngine.swift   # GIF89a/APNG/WebP full compositing (disposal/offsets/alpha), bounded LRU cache, Contact Sheet, edit/re-encode
 │   ├── Forensics/
-│   │   └── AIForensicsEngine.swift      # 4-layer audit: EXIF/SD/ComfyUI metadata, c2pa-rs verify/sign, extensible watermark + honest SynthID, vDSP stats
+│   │   ├── AIAttribution.swift          # Distinct tools, model names and visible OCR hints
+│   │   ├── AIGCMetadata.swift           # GB 45438-2025 producer/distributor claims and parsing limits
+│   │   └── AIForensicsEngine.swift      # EXIF/SD/ComfyUI, c2pa-rs, AIGC, OCR, vDSP and manual SynthID check
 │   ├── Recipe/
 │   │   ├── RecipeModels.swift           # Versioned JSON Recipe schema, conditions, branches, 4 built-in templates, dry-run & telemetry models
 │   │   ├── RecipeEngine.swift           # In-memory pipeline runner, validation, dry-run, cancellation & branch orchestration
@@ -99,7 +101,7 @@ Sources/
 │       └── WorkstationService.swift     # Unified v2.0 workstation disk I/O & Codable reports shared by CLI & MCP
 ├── CobaltypeMCP/
 │   ├── JSONValue.swift                  # Sendable Codable dynamic JSON value
-│   ├── MCPServer.swift                  # JSON-RPC 2.0 MCP server (v2.0.0, 18 tools) + stdio framing
+│   ├── MCPServer.swift                  # JSON-RPC 2.0 MCP server (v2.1.0, 18 tools) + stdio framing
 │   └── MCPWorkstationTools.swift        # 10 task-oriented v2.0 workstation MCP tool schemas & handlers
 ├── CobaltypeMCPExecutable/
 │   └── CobaltypeMCPMain.swift            # Dedicated `cobaltype-mcp` binary entrypoint
@@ -113,8 +115,9 @@ Sources/
     │   ├── WorkspaceViewModel.swift     # @Observable @MainActor state driving all 12 GUI modules
     │   └── WorkstationViewModelActions.swift # Async/cancellable workstation actions offloaded via CobaltypeBlockingExecutor
     └── Views/                           # MainWindowView, SidebarView, DropZoneView, ImageCompareCanvas, CropTransformCanvas, InspectorPanelView, WorkstationCanvases, WorkstationInspectorViews, Components/
-Tests/CobaltypeAppTests/WorkspaceTests.swift  # Workspace output, scan and selection tests (3 tests)
+Tests/CobaltypeAppTests/WorkspaceTests.swift  # Workspace output, scan and selection tests (4 tests)
 Tests/CobaltypeCoreTests/
+├── AIGCMetadataTests.swift              # Local declarations, role separation, limits and OCR markers (6 tests)
 ├── LocalizationTests.swift              # Language resolution, catalog parity and interpolation (3 tests)
 ├── CompressionEngineTests.swift         # Compression engine unit tests (13 tests)
 ├── MCPAndServiceTests.swift             # Core + all 18 MCP tools + 4K P3 wide-gamut & Core/MCP parity tests (8 tests)
@@ -137,6 +140,7 @@ Tests/CobaltypeCoreTests/
 6. **Honesty Boundaries**:
    - Never classify high SSIM as `mathematical_lossless` (only bit-exact same-resolution equality qualifies).
    - Never silently compare mismatched resolutions without explicit `ResolutionAlignmentMode`.
+   - Treat `audit.aigc_layer.records` as editable claims. Labels 1, 2 and 3 mean declared, possible and suspected. Keep producer and distributor separate. The SynthID link is for manual use only.
    - Never fabricate SynthID watermark results or upload local files without explicit opt-in; report `.unavailable` honestly.
    - Never claim "no AI evidence = human-made" or copy invalidated C2PA signatures onto edited outputs.
 7. **MCP Stdio Discipline**: `stdout` is strictly single-line JSON-RPC 2.0 responses terminated by `\n` (flushed via `fflush(stdout)`). Diagnostics go to `stderr` only; notifications emit zero output; never return large Base64 images in default MCP responses.
@@ -144,7 +148,7 @@ Tests/CobaltypeCoreTests/
 
 ---
 
-## 5. MCP Server Reference (18 Tools, v2.0.0)
+## 5. MCP Server Reference (18 Tools, v2.1.0)
 
 - **Binaries**: `dist/bin/cobaltype-mcp` (args `[]`) or `dist/bin/cobaltype` (args `["mcp"]`).
 - **Transport**: stdio newline-delimited JSON-RPC 2.0 (`2025-03-26`, `2024-11-05`).
@@ -166,13 +170,13 @@ Tests/CobaltypeCoreTests/
 | `export_platform_pack` | List overridable platform presets, parallel multi-spec export, or macOS `AppIcon.icns` + Web icons | `input_path`, `output_dir`, `presets`, `generate_app_icons`, `list_presets`, `custom_config_path` |
 | `optimize_image` | Multi-objective hard/soft constraint solver, Pareto front, infeasibility diagnostics & Content-Aware mode | `input_path`, `max_size`/`max_bytes`, `min_ssim`, `min_psnr`, `allowed_formats`/`format`, `content_aware`, `allow_resizing` |
 | `audit_quality` | Explainable SSIM/PSNR/MSE/edge/color/alpha/ICC/HDR/OCR audit + difference heatmap PNG | `reference_path`, `candidate_path`, `alignment`, `evaluate_ocr`, `heatmap_output_path`, `min_ssim` |
-| `audit_provenance` | 4-layer AI & Provenance audit (EXIF/SD/ComfyUI, `c2pa-rs` verify, watermark + honest SynthID, vDSP stats) | `path`, `allow_online_cert_checks`, `run_watermark_ocr`, `run_statistical_clues` |
+| `audit_provenance` | AI provenance (metadata, C2PA verification, GB 45438-2025, visible OCR, vDSP, manual SynthID link) | `path`, `allow_online_cert_checks`, `run_watermark_ocr`, `run_statistical_clues` |
 | `inspect_or_extract_animation` | GIF/APNG/WebP timeline inspection, full-composited frame extract, AI Contact Sheet, or edit/re-encode | `input_path`, `action` (`inspect`/`extract_frames`/`contact_sheet`/`edit`), `output_path`/`output_dir`, `indices` |
 | `run_pipeline` | List templates, validate, dry-run, or run single/batch in-memory JSON Recipe pipelines | `action` (`list_templates`/`validate`/`dry_run`/`run`), `template_id`/`recipe_path`/`recipe_json`, `input_path`/`input_paths` |
 
 ---
 
-## 6. CLI Reference (`dist/bin/cobaltype`, v2.0.0)
+## 6. CLI Reference (`dist/bin/cobaltype`, v2.1.0)
 
 ### Exit Codes
 - `0` — Success

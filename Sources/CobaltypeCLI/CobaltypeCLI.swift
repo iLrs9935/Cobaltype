@@ -4,7 +4,7 @@ import CobaltypeMCP
 
 @main
 struct CobaltypeCLI {
-    static let version = "2.0.0"
+    static let version = "2.1.0"
 
     static func main() async {
         var args = Array(CommandLine.arguments.dropFirst())
@@ -1055,7 +1055,7 @@ struct CobaltypeCLI {
           inspect   (i)   \(L("查看图片格式、体积、尺寸、位深、广色域/HDR、C2PA 与隐私元数据"))
           formats         \(L("列出当前 macOS 原生支持的输入与输出图片格式与系统能力"))
 
-        \(bold(L("视觉资产工作站 (v2.0)")))
+        \(bold(L("视觉资产工作站 (v2.1)")))
           redact          \(L("本地 Vision OCR / 人脸 / 条码 / 凭证隐私扫描与不可逆脱敏 + 二次复核"))
           cutout          \(L("Apple 原生 Vision 前景实例智能抠图、蒙版提取与背景替换"))
           studio          \(L("杂志风视觉资产精装（自适应画布 / 窗口框 / 标题排版 / JSON 模板）"))
@@ -1063,7 +1063,7 @@ struct CobaltypeCLI {
           pack            \(L("小红书 / 公众号 / X / GitHub / OG 多规格并行导出 & macOS AppIcon.icns"))
           optimize        \(L("多目标硬/软约束优化器（Pareto 前沿 / 冲突诊断 / --content-aware）"))
           quality         \(L("Quality Lab 图像质量对比审核（SSIM/PSNR/MSE/热力图/边缘/OCR 保留率）"))
-          forensics       \(L("AI 来源审核与内容凭证验证（EXIF/SD/ComfyUI + 官方 c2pa-rs + 水印 + vDSP）"))
+          forensics       \(L("AI 来源审核（元数据、AIGC 声明、C2PA 验签、可见水印与 SynthID 验证入口）"))
           frames          \(L("动态图（GIF/APNG/WebP）逐帧检查、原分辨率提取、Contact Sheet 与重编码"))
           run             \(L("内存级 Recipe 流水线引擎（单图/批量执行、--dry-run、--validate）"))
           mcp             \(L("以 stdio JSON-RPC 2.0 模式启动 MCP Server（18 个任务型工具）"))

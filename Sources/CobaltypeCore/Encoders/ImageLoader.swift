@@ -354,7 +354,7 @@ public enum ImageLoader {
             hasEffectiveAlpha: analysis.hasEffectiveAlpha,
             isGrayscale: analysis.isGrayscale,
             colorProfileName: profileName,
-            hasMetadata: hasMetadata || !pngChunks.isEmpty || rawXMP != nil,
+            hasMetadata: hasMetadata || !pngChunks.isEmpty || rawXMP != nil || audit.hasProvenanceMetadata,
             bitsPerComponent: bitsPerComponent,
             isWideGamut: isWideGamut,
             isHDR: isHDR,

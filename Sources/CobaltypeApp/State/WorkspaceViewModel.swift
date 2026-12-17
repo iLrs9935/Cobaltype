@@ -75,7 +75,7 @@ enum AppToolModule: String, CaseIterable, Identifiable {
         case .platformPack: return L("小红书 / 公众号 / X / OG / macOS AppIcon")
         case .frameInspector: return L("GIF / APNG / WebP 逐帧合帧、提取与总览图")
         case .qualityLab: return L("SSIM / PSNR / 差异热力图 / OCR 保留率")
-        case .aiForensics: return L("EXIF / SD / C2PA 签名验证 / 水印 / 统计")
+        case .aiForensics: return L("AIGC 声明 / C2PA 验签 / 水印 / 统计")
         case .recipeEngine: return L("内存级多步自动化流水线与批量执行")
         }
     }
@@ -528,6 +528,7 @@ final class WorkspaceViewModel {
     var qualityIsAnalyzing: Bool = false
 
     // MARK: - Module 11: AI Forensics
+    var forensicsTask: Task<Void, Never>?
     var forensicsReport: ForensicsAuditReport?
     var forensicsAllowOnline: Bool = false
     var forensicsRunWatermarkOCR: Bool = true

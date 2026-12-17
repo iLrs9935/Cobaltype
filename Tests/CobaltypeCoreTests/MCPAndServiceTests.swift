@@ -549,6 +549,8 @@ struct MCPAndServiceTests {
             "run_statistical_clues": .bool(true)
         ])
         #expect(!forenRes.isError)
+        #expect(forenRes.text.contains("aigc_layer"))
+        #expect(forenRes.text.contains("manual_verification_url"))
         #expect(forenRes.text.contains("google_synthid_image"))
         #expect(forenRes.text.contains("unavailable"))
 

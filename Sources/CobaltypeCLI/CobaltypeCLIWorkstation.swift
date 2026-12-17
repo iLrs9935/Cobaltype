@@ -1,7 +1,7 @@
 import Foundation
 import CobaltypeCore
 
-/// Cobaltype v2.0.0 CLI subcommands wired directly to `WorkstationService`.
+/// Cobaltype v2.1.0 CLI subcommands wired directly to `WorkstationService`.
 /// Exit codes: 0 = success, 1 = runtime/IO error, 2 = invalid arguments, 3 = infeasible constraints or failed quality audit.
 extension CobaltypeCLI {
 
@@ -742,8 +742,22 @@ extension CobaltypeCLI {
                 print(L("来源与 AI 审核报告 · {0}", URL(fileURLWithPath: rep.path).lastPathComponent))
                 print(L("  综合结论：{0}", a.conclusionLabels.joined(separator: "；")))
                 print(L("  C2PA 凭证：{0} (SDK {1})", a.c2paLayer.statusLabel, a.c2paLayer.c2paSDKVersion))
-                if let gen = a.metadataLayer.generatorTool { print(L("  元数据声明（未经密码学验证）：{0} {1}", gen, a.metadataLayer.modelName ?? "")) }
-                for wm in a.watermarkLayer { print(L("  水印 [{0}]：{1} — {2}", wm.detectorId, wm.status.rawValue, wm.note)) }
+                if let gen = a.metadataLayer.generatorTool {
+                    print(L("  元数据声明（未经密码学验证）：{0} {1}", gen, a.metadataLayer.modelName ?? ""))
+                } else if let model = a.metadataLayer.modelName {
+                    print("  \(L("模型 / 权重"))  \(model)")
+                }
+                if let aigc = a.aigcLayer {
+                    print("  " + L("C · GB 45438—2025 生成与传播声明"))
+                    for record in aigc.records {
+                        for field in record.displayFields { print("    \(field.key)  \(field.value)") }
+                    }
+                    for note in aigc.notices { print("    " + note) }
+                }
+                for wm in a.watermarkLayer {
+                    print(L("  水印 [{0}]：{1} — {2}", wm.detectorId, wm.status.rawValue, wm.note))
+                    if let url = wm.manualVerificationURL { print("    " + url) }
+                }
             }
             return 0
         } catch {

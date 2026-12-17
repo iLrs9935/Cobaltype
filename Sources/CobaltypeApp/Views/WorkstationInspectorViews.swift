@@ -706,7 +706,7 @@ struct WorkstationInspectorViews: View {
             VStack(alignment: .leading, spacing: 6) {
                 overline(L("COVERAGE · 检测覆盖范围"))
                 ForEach(rep.detectionCoverage, id: \.self) { item in
-                    Text("✓ \(item)")
+                    Text(item)
                         .font(.system(size: 11))
                         .foregroundStyle(CobaltypeTheme.inkSecondary)
                 }

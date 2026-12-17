@@ -8,6 +8,7 @@ extension WorkspaceViewModel {
     // MARK: - Module & Selection Lifecycle
 
     func onActiveModuleChanged(from old: AppToolModule, to next: AppToolModule) {
+        if old == .aiForensics { clearForensics() }
         if old == .privacyRedact {
             privacyScanTask?.cancel()
             redactIsScanning = false
@@ -47,6 +48,7 @@ extension WorkspaceViewModel {
     }
 
     func onSelectedItemChanged() {
+        if activeModule == .aiForensics { clearForensics() }
         stopAnimationPlayback()
         guard let item = selectedItem else { return }
         switch activeModule {
@@ -904,8 +906,16 @@ extension WorkspaceViewModel {
 
     // MARK: - Module 11: AI Forensics
 
+    private func clearForensics() {
+        forensicsTask?.cancel()
+        forensicsTask = nil
+        forensicsIsAuditing = false
+        forensicsReport = nil
+    }
+
     func runForensicsForSelected(item: WorkspaceImageItem? = nil) {
         guard let target = item ?? selectedItem else { return }
+        clearForensics()
         forensicsIsAuditing = true
         let loaded = target.loaded
         let opts = ForensicsAuditOptions(
@@ -914,11 +924,13 @@ extension WorkspaceViewModel {
             runStatisticalClues: forensicsRunStats
         )
         let eng = forensicsEngine
-        Task { [weak self] in
+        forensicsTask = Task { [weak self] in
+            guard !Task.isCancelled else { return }
             let rep = await CobaltypeBlockingExecutor.runNonThrowing {
                 eng.audit(loaded: loaded, options: opts)
             }
-            guard let vm = self else { return }
+            guard !Task.isCancelled, let vm = self, vm.activeModule == .aiForensics,
+                  vm.selectedItem?.id == target.id else { return }
             vm.forensicsIsAuditing = false
             vm.forensicsReport = rep
             target.state = .completed

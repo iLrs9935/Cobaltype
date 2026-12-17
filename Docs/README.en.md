@@ -5,11 +5,11 @@
 <p align="center">A native Mac app for compressing photos, redacting screenshots and exporting multiple sizes. All three workflows run locally.</p>
 
 <p align="center">
-  <strong><a href="https://github.com/iLrs9935/Cobaltype/releases/download/v2.0.0/Cobaltype-2.0.0-macOS-universal.dmg">Download for Mac ↓</a></strong> &nbsp; · &nbsp;
+  <strong><a href="https://github.com/iLrs9935/Cobaltype/releases/download/v2.1.0/Cobaltype-2.1.0-macOS-universal.dmg">Download for Mac ↓</a></strong> &nbsp; · &nbsp;
   <a href="Gallery.md">Screenshots</a> &nbsp; · &nbsp;
-  <a href="https://github.com/iLrs9935/Cobaltype/releases/download/v2.0.0/Cobaltype-2.0.0-CLI-MCP-macOS-universal.zip">CLI + MCP</a> &nbsp; · &nbsp;
-  <a href="https://github.com/iLrs9935/Cobaltype/releases/tag/v2.0.0">v2.0.0</a>
-  <br><sub>macOS 14+ &nbsp; · &nbsp; Apple Silicon &amp; Intel &nbsp; · &nbsp; <a href="https://github.com/iLrs9935/Cobaltype/releases/download/v2.0.0/SHA256SUMS.txt">SHA-256</a></sub>
+  <a href="https://github.com/iLrs9935/Cobaltype/releases/download/v2.1.0/Cobaltype-2.1.0-CLI-MCP-macOS-universal.zip">CLI + MCP</a> &nbsp; · &nbsp;
+  <a href="https://github.com/iLrs9935/Cobaltype/releases/tag/v2.1.0">v2.1.0</a>
+  <br><sub>macOS 14+ &nbsp; · &nbsp; Apple Silicon &amp; Intel &nbsp; · &nbsp; <a href="https://github.com/iLrs9935/Cobaltype/releases/download/v2.1.0/SHA256SUMS.txt">SHA-256</a></sub>
 </p>
 
 Open the DMG and drag Cobaltype to Applications. Use the globe in the toolbar to change languages. This build is ad hoc signed and has not been notarized by Apple. macOS may block the first launch.
@@ -28,7 +28,7 @@ Open the DMG and drag Cobaltype to Applications. Use the globe in the toolbar to
   </td>
   <td width="50%" valign="top">
     <a href="Screenshots/provenance.jpg"><img src="Screenshots/provenance.jpg" alt="AI & provenance" width="100%"></a>
-    <br><strong>AI & provenance</strong><br>Inspect AI disclosures, C2PA signatures and issuer trust.
+    <br><strong>AI & provenance</strong><br>Check producer and distributor claims, visible watermarks and C2PA signatures.
   </td>
 </tr>
 <tr>
@@ -85,6 +85,8 @@ Open the DMG and drag Cobaltype to Applications. Use the globe in the toolbar to
 
 **[All 12 modules · 17 screenshots →](Gallery.md)**
 
+**AI & provenance** reads GB 45438—2025 AIGC declarations and looks for visible references to Jimeng, Kling, Doubao and other tools. Both kinds of evidence can be edited. For Google’s invisible watermark, open [SynthID](https://synthid.com/) from the report and select a file yourself.
+
 ## CLI and MCP
 
 The app bundles a CLI and 18 MCP tools. Save the sample in your working directory to reproduce the compression and quality check.
@@ -93,6 +95,7 @@ The app bundles a CLI and 18 MCP tools. Save the sample in your working director
 cli=/Applications/Cobaltype.app/Contents/Resources/bin/cobaltype
 "$cli" --lang en compress Kingfisher.png -t 200KB -f jpeg -o bird.jpg
 "$cli" --lang en quality Kingfisher.png bird.jpg --heatmap diff.png
+"$cli" --lang en forensics Kingfisher.png --json
 ```
 
 [MCP JSON](../mcp-config.example.json) · [CLI & MCP Reference](../AGENTS.md) · [Build guide (中文)](Guide.md) · [Audit and limitations (中文)](../AUDIT.md)

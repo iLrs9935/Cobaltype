@@ -1,7 +1,7 @@
 import Foundation
 import CobaltypeCore
 
-/// v2.0.0 Visual Asset Workstation MCP tools shared seamlessly via `WorkstationService`.
+/// v2.1.0 Visual Asset Workstation MCP tools shared seamlessly via `WorkstationService`.
 /// All 10 task-oriented tools avoid internal-function bloat, emit zero large Base64 payloads,
 /// and share identical semantics with CLI and GUI.
 extension CobaltypeMCPServer {
@@ -223,8 +223,10 @@ extension CobaltypeMCPServer {
                     "Explainable AI Forensics & Content Credentials provenance audit. Combines: " +
                     "(A) EXIF/IPTC/XMP/PNG/Stable Diffusion/ComfyUI metadata parsing, " +
                     "(B) Official c2pa-rs C2PA cryptographic signature, asset hash & issuer trust verification (offline by default), " +
-                    "(C) Visible AI watermark OCR & honest SynthID capability reporting, and " +
-                    "(D) Optional Accelerate/vDSP auxiliary statistical clues (never fake AI percentages)."
+                    "(C) GB 45438-2025 AIGC declarations in aigc_layer (unverified, labels 1 generated, 2 possible, 3 suspected). " +
+                    "Keep producer and propagator separate. (D) Visible OCR hints, including Jimeng, Kling and Doubao. " +
+                    "(E) Optional vDSP statistics. (F) SynthID is unavailable locally. The manual_verification_url is for the user only. " +
+                    "Never upload images automatically or infer human origin from missing evidence."
                 ),
                 "inputSchema": .object([
                     "type": .string("object"),

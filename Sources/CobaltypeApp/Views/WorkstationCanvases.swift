@@ -641,6 +641,27 @@ struct ForensicsDossierView: View {
                     }
                 }
 
+                if let aigc = rep.aigcLayer, !aigc.records.isEmpty {
+                    declarationSection(aigc)
+                }
+
+                // Layer A: Metadata & Editable AI Claims
+                dossierSection(overline: L("LAYER A · 文件结构与可编辑元数据声明（非密码学验证）")) {
+                    VStack(alignment: .leading, spacing: 6) {
+                        kvRow(L("生成工具"), rep.metadataLayer.generatorTool ?? L("未检出"))
+                        kvRow(L("模型 / 权重"), rep.metadataLayer.modelName ?? L("未检出"))
+                        kvRow("Digital Source Type", rep.metadataLayer.digitalSourceType ?? L("未检出"))
+                        kvRow(L("软件标识"), rep.metadataLayer.softwareTag ?? L("未检出"))
+                        if let prompt = rep.metadataLayer.promptSummary {
+                            kvRow(L("Prompt 摘要"), prompt)
+                        }
+                        if rep.metadataLayer.hasComfyUIWorkflow {
+                            kvRow("ComfyUI Workflow", L("检测到工作流图（{0} 个节点）", rep.metadataLayer.comfyUINodeCount ?? 0), highlight: CobaltypeTheme.editorialCobaltInk)
+                        }
+                        kvRow(L("隐私元数据风险"), rep.metadataLayer.metadataAudit.privacyFields.isEmpty ? L("无 GPS/设备序列号") : rep.metadataLayer.metadataAudit.privacyFields.joined(separator: ", "))
+                    }
+                }
+
                 // Layer B: C2PA Content Credentials
                 dossierSection(overline: L("LAYER B · C2PA 密码学内容凭证验证")) {
                     VStack(alignment: .leading, spacing: 6) {
@@ -664,50 +685,22 @@ struct ForensicsDossierView: View {
                     }
                 }
 
-                // Layer A: Metadata & Editable AI Claims
-                dossierSection(overline: L("LAYER A · 文件结构与可编辑元数据声明（非密码学验证）")) {
-                    VStack(alignment: .leading, spacing: 6) {
-                        kvRow(L("生成工具"), rep.metadataLayer.generatorTool ?? L("未检出"))
-                        kvRow(L("模型 / 权重"), rep.metadataLayer.modelName ?? L("未检出"))
-                        kvRow("Digital Source Type", rep.metadataLayer.digitalSourceType ?? L("未检出"))
-                        kvRow(L("软件标识"), rep.metadataLayer.softwareTag ?? L("未检出"))
-                        if let prompt = rep.metadataLayer.promptSummary {
-                            kvRow(L("Prompt 摘要"), prompt)
-                        }
-                        if rep.metadataLayer.hasComfyUIWorkflow {
-                            kvRow("ComfyUI Workflow", L("检测到工作流图（{0} 个节点）", rep.metadataLayer.comfyUINodeCount ?? 0), highlight: CobaltypeTheme.editorialCobaltInk)
-                        }
-                        kvRow(L("隐私元数据风险"), rep.metadataLayer.metadataAudit.privacyFields.isEmpty ? L("无 GPS/设备序列号") : rep.metadataLayer.metadataAudit.privacyFields.joined(separator: ", "))
-                    }
+                if let aigc = rep.aigcLayer, aigc.records.isEmpty {
+                    declarationSection(aigc)
                 }
 
-                // Layer C: Watermark Detection (Honest Status)
-                dossierSection(overline: L("LAYER C · 数字与可见水印检测接口")) {
-                    VStack(alignment: .leading, spacing: 8) {
-                        ForEach(rep.watermarkLayer) { wm in
-                            VStack(alignment: .leading, spacing: 3) {
-                                HStack {
-                                    Text(wm.detectorName)
-                                        .font(.system(size: 12.5, weight: .semibold))
-                                        .foregroundStyle(CobaltypeTheme.inkPrimary)
-                                    Spacer()
-                                    NeutralFormatTag(text: wm.status.rawValue)
-                                }
-                                Text(wm.note)
-                                    .font(.system(size: 11.5))
-                                    .foregroundStyle(CobaltypeTheme.inkSecondary)
-                                    .fixedSize(horizontal: false, vertical: true)
-                            }
-                            if wm.id != rep.watermarkLayer.last?.id {
-                                HairlineDivider()
-                            }
+                let localChecks = rep.watermarkLayer.filter { $0.detectorId != "google_synthid_image" }
+                if !localChecks.isEmpty {
+                    dossierSection(overline: L("LAYER D · 可见水印与文字线索")) {
+                        ForEach(localChecks) { wm in
+                            kvRow(wm.detectorName, wm.note)
                         }
                     }
                 }
 
-                // Layer D: Auxiliary Statistical Clues
+                // Layer E: Auxiliary Statistical Clues
                 if let stats = rep.statisticalLayer {
-                    dossierSection(overline: L("LAYER D · ACCELERATE / vDSP 频域统计辅助线索（非定性依据）")) {
+                    dossierSection(overline: L("LAYER E · vDSP 辅助统计")) {
                         VStack(alignment: .leading, spacing: 6) {
                             kvRow(L("高频能量占比"), String(format: "%.4f", stats.highFreqEnergyRatio))
                             kvRow(L("频谱周期指数"), String(format: "%.4f", stats.spectralPeriodicityIndex))
@@ -726,6 +719,19 @@ struct ForensicsDossierView: View {
                     }
                 }
 
+                if let synthID = rep.watermarkLayer.first(where: { $0.detectorId == "google_synthid_image" }) {
+                    dossierSection(overline: L("LAYER F · SynthID 手动验证")) {
+                        Text(synthID.note)
+                            .font(.system(size: 12))
+                            .foregroundStyle(CobaltypeTheme.inkSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Link(destination: SynthIDWatermarkDetector.verificationURL) {
+                            Label(L("打开 Google 官方验证页面"), systemImage: "arrow.up.right.square")
+                                .font(.system(size: 12, weight: .semibold))
+                        }
+                    }
+                }
+
                 // Mandatory Honesty Caveats
                 dossierSection(overline: L("DISCLAIMER · 审核边界与诚实说明")) {
                     VStack(alignment: .leading, spacing: 4) {
@@ -740,11 +746,28 @@ struct ForensicsDossierView: View {
             } else {
                 HStack(spacing: 10) {
                     ProgressView().controlSize(.small)
-                    Text(L("正在执行全本地四层来源与凭证审核…"))
+                    Text(L("正在审核来源声明、签名与水印…"))
                         .font(.system(size: 13))
                         .foregroundStyle(CobaltypeTheme.inkSecondary)
                 }
                 .padding(24)
+            }
+        }
+    }
+
+    private func declarationSection(_ report: AIGCMetadataReport) -> some View {
+        dossierSection(overline: L("LAYER C · GB 45438—2025 生成与传播声明")) {
+            ForEach(Array(report.records.enumerated()), id: \.offset) { index, record in
+                if index > 0 { HairlineDivider() }
+                ForEach(record.displayFields, id: \.key) { field in
+                    kvRow(field.key, field.value)
+                }
+            }
+            ForEach(report.notices, id: \.self) { note in
+                Text(note)
+                    .font(.system(size: 11.5))
+                    .foregroundStyle(CobaltypeTheme.inkSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
     }
@@ -788,7 +811,7 @@ struct ForensicsDossierView: View {
         case .trustedC2PAAIGenerated, .trustedC2PAAIEdited: return CobaltypeTheme.editorialCobalt
         case .unverifiedAIMetadataClaim, .supportedWatermarkDetected, .suspiciousStatisticalClues: return CobaltypeTheme.signalOrange
         case .provenanceAnomalyOrIncomplete: return CobaltypeTheme.destructiveRed
-        case .noAIEvidenceFound: return CobaltypeTheme.signalGreen
+        case .noAIEvidenceFound: return CobaltypeTheme.inkSecondary
         case .insufficientDetectionCapability: return CobaltypeTheme.inkMuted
         }
     }

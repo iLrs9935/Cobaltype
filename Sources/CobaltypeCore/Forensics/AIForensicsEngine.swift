@@ -5,7 +5,7 @@ import Foundation
 import ImageIO
 import Vision
 
-// MARK: - Structured Forensics Models (Layer A, B, C, D & Unified Conclusions)
+// MARK: - Structured Forensics Models
 
 /// Multi-evidence provenance & AI audit conclusions (multiple may coexist on a single asset).
 public enum ForensicsConclusion: String, Sendable, Codable, Hashable {
@@ -23,7 +23,7 @@ public enum ForensicsConclusion: String, Sendable, Codable, Hashable {
         case .trustedC2PAAIGenerated: return L("可信凭证证明存在 AI 生成记录")
         case .trustedC2PAAIEdited: return L("可信凭证证明存在 AI 编辑记录")
         case .unverifiedAIMetadataClaim: return L("存在未经密码学验证的 AI 来源声明")
-        case .supportedWatermarkDetected: return L("检测到已支持的数字/可见标识")
+        case .supportedWatermarkDetected: return L("发现水印或可见文字线索，来源待核实")
         case .suspiciousStatisticalClues: return L("存在疑似合成/重采样辅助统计特征")
         case .provenanceAnomalyOrIncomplete: return L("来源凭证异常、已篡改或离线验证不完整")
         case .noAIEvidenceFound: return L("未发现 AI 生成证据")
@@ -154,7 +154,7 @@ public struct MetadataProvenanceReport: Equatable, Sendable, Codable {
     }
 }
 
-/// Layer-C watermark detection status (honestly distinguishing detected / not detected / unavailable).
+/// Watermark detection status (honestly distinguishing detected / not detected / unavailable).
 public enum WatermarkDetectionStatus: String, Sendable, Codable {
     case detected = "detected"
     case notDetected = "not_detected"
@@ -171,6 +171,7 @@ public struct WatermarkCheckResult: Equatable, Sendable, Codable, Identifiable {
     public let matchedTextOrSignal: String?
     public let note: String
 
+    public var manualVerificationURL: String? = nil
     public var id: String { detectorId }
 
     enum CodingKeys: String, CodingKey {
@@ -179,6 +180,7 @@ public struct WatermarkCheckResult: Equatable, Sendable, Codable, Identifiable {
         case isOffline = "is_offline"
         case status
         case matchedTextOrSignal = "matched_text_or_signal"
+        case manualVerificationURL = "manual_verification_url"
         case note
     }
 }
@@ -191,7 +193,7 @@ public protocol WatermarkDetectorProtocol: Sendable {
     func detect(loaded: LoadedImage) -> WatermarkCheckResult
 }
 
-/// Layer-D optional Accelerate/vDSP statistical analysis (strictly auxiliary, NEVER fake probability percentages).
+/// Layer-E optional Accelerate/vDSP statistical analysis (strictly auxiliary, NEVER fake probability percentages).
 public struct StatisticalCluesReport: Equatable, Sendable, Codable {
     public let executed: Bool
     public let highFreqEnergyRatio: Double
@@ -212,7 +214,7 @@ public struct StatisticalCluesReport: Equatable, Sendable, Codable {
     }
 }
 
-/// Unified explainable AI & Provenance Forensics audit report combining Layers A, B, C, and D.
+/// New fields are optional so previously exported audit reports remain decodable.
 public struct ForensicsAuditReport: Equatable, Sendable, Codable {
     public let format: String
     public let width: Int
@@ -222,6 +224,7 @@ public struct ForensicsAuditReport: Equatable, Sendable, Codable {
     public let conclusionLabels: [String]
     public let metadataLayer: MetadataProvenanceReport
     public let c2paLayer: C2PAVerificationReport
+    public let aigcLayer: AIGCMetadataReport?
     public let watermarkLayer: [WatermarkCheckResult]
     public let statisticalLayer: StatisticalCluesReport?
     public let detectionCoverage: [String]
@@ -235,6 +238,7 @@ public struct ForensicsAuditReport: Equatable, Sendable, Codable {
         case conclusionLabels = "conclusion_labels"
         case metadataLayer = "metadata_layer"
         case c2paLayer = "c2pa_layer"
+        case aigcLayer = "aigc_layer"
         case watermarkLayer = "watermark_layer"
         case statisticalLayer = "statistical_layer"
         case detectionCoverage = "detection_coverage"
@@ -701,8 +705,9 @@ public enum MetadataProvenanceParser {
 
         if let props = loaded.originalProperties {
             if let tiff = props[kCGImagePropertyTIFFDictionary] as? [CFString: Any] {
-                if let sw = tiff[kCGImagePropertyTIFFSoftware] as? String, !sw.isEmpty {
+                if let sw = tiff[kCGImagePropertyTIFFSoftware] as? String, !sw.isEmpty, !AIGCMetadata.isWrapped(sw) {
                     softwareTag = sw
+                    modelName = AIAttribution.model(in: sw)
                     matched["TIFF.Software"] = sw
                     if generatorTool == nil, let tool = detectAIToolName(in: sw) {
                         generatorTool = tool
@@ -712,9 +717,9 @@ public enum MetadataProvenanceParser {
                     copyrightNotice = cp
                     matched["TIFF.Copyright"] = cp
                 }
-                if let desc = tiff[kCGImagePropertyTIFFImageDescription] as? String, !desc.isEmpty {
+                if let desc = tiff[kCGImagePropertyTIFFImageDescription] as? String, !desc.isEmpty, !AIGCMetadata.isWrapped(desc) {
                     matched["TIFF.ImageDescription"] = String(desc.prefix(240))
-                    if generatorTool == nil, let tool = detectAIToolName(in: desc) {
+                    if generatorTool == nil, let tool = detectAIToolName(in: desc, includePlatform: false) {
                         generatorTool = tool
                     }
                 }
@@ -731,12 +736,12 @@ public enum MetadataProvenanceParser {
                 }
             }
             if let exif = props[kCGImagePropertyExifDictionary] as? [CFString: Any],
-               let comment = exif[kCGImagePropertyExifUserComment] as? String, !comment.isEmpty {
+               let comment = exif[kCGImagePropertyExifUserComment] as? String, !comment.isEmpty, !AIGCMetadata.isWrapped(comment) {
                 if comment.contains("Steps:") && comment.contains("Sampler:") {
                     parseStableDiffusionParams(comment, prompt: &promptSummary, negPrompt: &negPromptSummary, steps: &steps, sampler: &sampler, seed: &seed, model: &modelName)
                     generatorTool = generatorTool ?? "Stable Diffusion / Automatic1111"
                     matched["EXIF.UserComment(SD)"] = String(comment.prefix(220))
-                } else if let tool = detectAIToolName(in: comment) {
+                } else if let tool = detectAIToolName(in: comment, includePlatform: false) {
                     generatorTool = generatorTool ?? tool
                     matched["EXIF.UserComment"] = String(comment.prefix(220))
                 }
@@ -751,12 +756,15 @@ public enum MetadataProvenanceParser {
             }
             if let creatorTool = extractXMLTagOrAttr(in: xmp, name: "CreatorTool") {
                 softwareTag = softwareTag ?? creatorTool
+                modelName = modelName ?? AIAttribution.model(in: creatorTool)
                 matched["XMP.CreatorTool"] = creatorTool
                 if generatorTool == nil, let tool = detectAIToolName(in: creatorTool) {
                     generatorTool = tool
                 }
             }
-            if generatorTool == nil, let tool = detectAIToolName(in: xmp) {
+            // A propagated file may name a completely different platform in its AIGC or rights fields.
+            if generatorTool == nil, !xmp.localizedCaseInsensitiveContains("aigc"),
+               let tool = detectAIToolName(in: xmp, includePlatform: false) {
                 generatorTool = tool
                 matched["XMP.AIMarker"] = tool
             }
@@ -792,7 +800,12 @@ public enum MetadataProvenanceParser {
                     matched["PNG.\(chunk.keyword)"] = String(chunk.text.prefix(220))
                 }
             } else if key == "software" || key == "source" || key == "comment" || key == "description" {
-                if let tool = detectAIToolName(in: chunk.text) {
+                if AIGCMetadata.isWrapped(chunk.text) { continue }
+                if key == "software" || key == "source" {
+                    modelName = modelName ?? AIAttribution.model(in: chunk.text)
+                    softwareTag = softwareTag ?? String(chunk.text.prefix(220))
+                }
+                if let tool = detectAIToolName(in: chunk.text, includePlatform: key == "software" || key == "source") {
                     generatorTool = generatorTool ?? tool
                     matched["PNG.\(chunk.keyword)"] = String(chunk.text.prefix(220))
                 }
@@ -801,7 +814,8 @@ public enum MetadataProvenanceParser {
 
         let dstIsAI = (digitalSourceType?.lowercased().contains("algorithmic") ?? false)
             || (digitalSourceType?.lowercased().contains("synthetic") ?? false)
-        let hasAIClaim = dstIsAI || generatorTool != nil || hasComfy || promptSummary != nil
+        let hasAIClaim = dstIsAI || generatorTool != nil || modelName != nil || hasComfy || promptSummary != nil
+            || loaded.metadataAudit.provenanceFields.contains("AIGC")
 
         return MetadataProvenanceReport(
             digitalSourceType: digitalSourceType,
@@ -866,7 +880,8 @@ public enum MetadataProvenanceParser {
         if !n.isEmpty { negPrompt = String(n.prefix(200)) }
     }
 
-    private static func detectAIToolName(in text: String) -> String? {
+    private static func detectAIToolName(in text: String, includePlatform: Bool = true) -> String? {
+        if includePlatform, let platform = AIAttribution.platform(in: text) { return platform }
         let low = text.lowercased()
         let known: [(String, String)] = [
             ("comfyui", "ComfyUI"),
@@ -911,7 +926,7 @@ public enum MetadataProvenanceParser {
     }
 }
 
-// MARK: - Layer C: Extensible Watermark Detectors (Offline Visible OCR + Honest SynthID Stub)
+// MARK: - Layers D & F: Visible OCR and manual SynthID verification
 
 /// Offline Apple Vision OCR visible AI disclosure & watermark badge detector.
 public struct VisibleAIWatermarkOCRDetector: WatermarkDetectorProtocol {
@@ -925,31 +940,20 @@ public struct VisibleAIWatermarkOCRDetector: WatermarkDetectorProtocol {
         let req = VNRecognizeTextRequest()
         req.recognitionLevel = .accurate
         req.usesLanguageCorrection = true
-        req.recognitionLanguages = ["zh-Hans", "en-US"]
+        req.recognitionLanguages = ["zh-Hans", "zh-Hant", "en-US"]
 
         do {
             _ = try VisionExecutionQueue.perform([req], on: loaded.cgImage)
             let strings = (req.results ?? []).compactMap { $0.topCandidates(1).first?.string }
-            let joined = strings.joined(separator: " | ")
-            let low = joined.lowercased()
-
-            let markers = [
-                "ai生成", "由ai生成", "ai 创作", "ai绘制", "人工智能生成",
-                "即梦ai", "豆包ai", "通义万相", "可灵ai", "文心一格", "混元ai",
-                "made with ai", "ai generated", "ai-generated", "generated by ai",
-                "adobe firefly", "midjourney", "dall-e", "google imagen", "synthid"
-            ]
-            for m in markers {
-                if low.contains(m) {
-                    return WatermarkCheckResult(
-                        detectorId: detectorId,
-                        detectorName: detectorName,
-                        isOffline: true,
-                        status: .detected,
-                        matchedTextOrSignal: m,
-                        note: L("通过本地 Vision OCR 识别到画面可见的 AI 生成标识文字「{0}」。", m)
-                    )
-                }
+            if let marker = AIAttribution.visibleMarker(in: strings) {
+                return WatermarkCheckResult(
+                    detectorId: detectorId,
+                    detectorName: detectorName,
+                    isOffline: true,
+                    status: .detected,
+                    matchedTextOrSignal: marker,
+                    note: L("本机 OCR 匹配到「{0}」。画面文字只能作为线索。", marker)
+                )
             }
             return WatermarkCheckResult(
                 detectorId: detectorId,
@@ -974,6 +978,7 @@ public struct VisibleAIWatermarkOCRDetector: WatermarkDetectorProtocol {
 
 /// Honest SynthID detector descriptor: clearly reports unavailability rather than fabricating results or uploading user images.
 public struct SynthIDWatermarkDetector: WatermarkDetectorProtocol {
+    public static let verificationURL = URL(string: "https://synthid.com/")!
     public let detectorId = "google_synthid_image"
     public let detectorName = L("Google DeepMind SynthID 不可见图像水印")
     public let isOffline = false
@@ -988,12 +993,13 @@ public struct SynthIDWatermarkDetector: WatermarkDetectorProtocol {
             isOffline: false,
             status: .unavailable,
             matchedTextOrSignal: nil,
-            note: L("未检测（不可用）：Google DeepMind 目前未向第三方离线应用开放公开 SynthID 图像检测 SDK 或公开 REST API。Cobaltype 严格遵守本地优先原则，不会未经授权上传本地图片，亦绝不伪造水印检测结果。")
+            note: L("本机未检测 SynthID。可自行前往 Google 官方页面选择图片，钴印不会上传文件。"),
+            manualVerificationURL: Self.verificationURL.absoluteString
         )
     }
 }
 
-// MARK: - Layer D: Optional Accelerate/vDSP Auxiliary Statistical Clues
+// MARK: - Layer E: Optional Accelerate/vDSP Auxiliary Statistical Clues
 
 public enum StatisticalCluesAnalyzer {
     public static var disclaimer: String { L("统计特征（频域滚降、周期峰值与噪声方差分布）仅为辅助线索，受缩放、锐化、JPEG 压缩影响显著，绝不能单独作为 AI 生成证明，因此不输出伪精确的 AI 概率百分比。") }
@@ -1173,7 +1179,11 @@ public struct AIForensicsEngine: Sendable {
             allowOnlineChecks: options.allowOnlineC2PACertChecks
         )
 
-        // Layer C: Watermark Detectors
+        // Layer C: editable national-standard declarations, separate from cryptographic trust.
+        let aigc = AIGCMetadata.scan(data: loaded.originalData, chunks: loaded.pngTextChunks,
+                                     xmp: loaded.rawXMP, properties: loaded.originalProperties)
+
+        // Layers D and F: visible OCR and external manual verification.
         let wmResults: [WatermarkCheckResult] = watermarkDetectors.map { detector in
             if detector.detectorId == "visible_ai_watermark_ocr" && !options.runVisibleWatermarkOCR {
                 return WatermarkCheckResult(
@@ -1188,12 +1198,12 @@ public struct AIForensicsEngine: Sendable {
             return detector.detect(loaded: loaded)
         }
 
-        // Layer D: Optional vDSP Statistical Clues
+        // Layer E: Optional vDSP Statistical Clues
         let statsLayer: StatisticalCluesReport? = options.runStatisticalClues
             ? StatisticalCluesAnalyzer.analyze(loaded: loaded)
             : nil
 
-        // Layer E: Multi-Evidence Conclusion Synthesis
+        // Multi-Evidence Conclusion Synthesis
         var conclusions: [ForensicsConclusion] = []
 
         let c2paSignatureIntact = (c2paLayer.signatureValid == true && c2paLayer.assetBindingValid == true)
@@ -1209,7 +1219,7 @@ public struct AIForensicsEngine: Sendable {
             conclusions.append(.provenanceAnomalyOrIncomplete)
         }
 
-        if metaLayer.hasUnverifiedAIClaim {
+        if metaLayer.hasUnverifiedAIClaim || !aigc.records.isEmpty {
             conclusions.append(.unverifiedAIMetadataClaim)
         }
 
@@ -1221,6 +1231,9 @@ public struct AIForensicsEngine: Sendable {
             conclusions.append(.suspiciousStatisticalClues)
         }
 
+        if aigc.hasUnreadableData || aigc.hasConflictingClaims {
+            conclusions.append(.insufficientDetectionCapability)
+        }
         if conclusions.isEmpty {
             conclusions.append(.noAIEvidenceFound)
             if wmResults.contains(where: { $0.status == .unavailable }) {
@@ -1228,15 +1241,15 @@ public struct AIForensicsEngine: Sendable {
             }
         }
 
-        var coverage: [String] = [
+        let coverage: [String] = [
             L("A · EXIF / IPTC / XMP / PNG 文本声明"),
             L("B · C2PA 内容凭证（c2pa-rs {0} · {1}）", c2paLayer.c2paSDKVersion,
               options.allowOnlineC2PACertChecks ? L("允许联机") : L("离线")),
-            L("C · 可见水印 OCR（{0}）· SynthID 不可用", options.runVisibleWatermarkOCR ? L("已启用") : L("跳过"))
+            L("C · GB 45438—2025 生成与传播声明"),
+            L("D · 可见水印 OCR（{0}）", options.runVisibleWatermarkOCR ? L("已启用") : L("跳过")),
+            L("E · vDSP 辅助统计（{0}）", options.runStatisticalClues ? L("已启用") : L("跳过")),
+            L("F · SynthID（需手动验证）")
         ]
-        if options.runStatisticalClues {
-            coverage.append(L("D · vDSP 频域与噪声统计"))
-        }
 
         let caveats = [
             L("未发现 AI 生成证据不等于确认该图像由人类拍摄或创作（元数据和凭证可能在传播中被清除）。"),
@@ -1254,6 +1267,7 @@ public struct AIForensicsEngine: Sendable {
             conclusionLabels: conclusions.map(\.displayName),
             metadataLayer: metaLayer,
             c2paLayer: c2paLayer,
+            aigcLayer: aigc,
             watermarkLayer: wmResults,
             statisticalLayer: statsLayer,
             detectionCoverage: coverage,

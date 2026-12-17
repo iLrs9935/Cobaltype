@@ -85,7 +85,7 @@ public struct PNGTextChunk: Equatable, Hashable, Sendable, Codable {
     public var isProvenanceRelated: Bool {
         let k = keyword.lowercased()
         let v = text.lowercased()
-        if k.contains("xmp") || k.contains("copyright") || k.contains("credit") || k.contains("source")
+        if k.contains("aigc") || k.contains("xmp") || k.contains("copyright") || k.contains("credit") || k.contains("source")
             || k.contains("parameters") || k.contains("prompt") || k.contains("workflow")
             || k.contains("comment") || k.contains("description") || k.contains("software")
             || k.contains("generation") || k.contains("c2pa") || k.contains("digital") {
@@ -229,7 +229,7 @@ public enum MetadataProcessor {
                     hasCopyright = true
                     provenanceFields.append("TIFF.Copyright")
                 }
-                if let software = tiff[kCGImagePropertyTIFFSoftware] as? String, containsAIMarker(software) {
+                if let software = tiff[kCGImagePropertyTIFFSoftware] as? String, isAISoftware(software) {
                     hasAIDeclaration = true
                     provenanceFields.append("TIFF.Software(AI)")
                 }
@@ -287,7 +287,9 @@ public enum MetadataProcessor {
         let chunks = pngTextChunks ?? extractPNGTextChunks(from: rawData)
         for chunk in chunks {
             let k = chunk.keyword.lowercased()
-            if k == "parameters" || k == "prompt" || k == "workflow" || containsAIMarker(chunk.text) {
+            if k.contains("aigc") || AIGCMetadata.isWrapped(chunk.text) { continue }
+            if k == "parameters" || k == "prompt" || k == "workflow" || containsAIMarker(chunk.text)
+                || (["software", "source"].contains(k) && isAISoftware(chunk.text)) {
                 hasAIDeclaration = true
                 provenanceFields.append("PNG.\(chunk.keyword)")
             } else if k == "copyright" || k == "author" {
@@ -296,6 +298,11 @@ public enum MetadataProcessor {
             }
         }
 
+        let aigc = AIGCMetadata.scan(data: rawData, chunks: chunks, xmp: xmp, properties: properties)
+        if !aigc.records.isEmpty {
+            hasAIDeclaration = true
+            provenanceFields.append("AIGC")
+        }
         let hasC2PA = detectC2PAMarker(in: rawData)
         if hasC2PA {
             provenanceFields.append("C2PA.JUMBF")
@@ -377,7 +384,7 @@ public enum MetadataProcessor {
                 if let copyright = tiff[kCGImagePropertyTIFFCopyright] {
                     keptTiff[kCGImagePropertyTIFFCopyright] = copyright
                 }
-                if let software = tiff[kCGImagePropertyTIFFSoftware] as? String, containsAIMarker(software) {
+                if let software = tiff[kCGImagePropertyTIFFSoftware] as? String, isAISoftware(software) {
                     keptTiff[kCGImagePropertyTIFFSoftware] = software
                 }
                 if !keptTiff.isEmpty {
@@ -607,6 +614,10 @@ public enum MetadataProcessor {
             pos += segLen
         }
         return false
+    }
+
+    private static func isAISoftware(_ text: String) -> Bool {
+        containsAIMarker(text) || AIAttribution.platform(in: text) != nil || AIAttribution.model(in: text) != nil
     }
 
     public static func containsAIMarker(_ text: String) -> Bool {

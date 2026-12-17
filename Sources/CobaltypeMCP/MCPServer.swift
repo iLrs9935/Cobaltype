@@ -5,7 +5,7 @@ import CobaltypeCore
 /// inspect, compress (single/batch), resize, convert, transform (crop/rotate/flip), batch_process, and format discovery.
 public final class CobaltypeMCPServer: Sendable {
     public static let serverName = "cobaltype-mcp"
-    public static let serverVersion = "2.0.0"
+    public static let serverVersion = "2.1.0"
     public static let supportedProtocolVersions = ["2025-03-26", "2024-11-05"]
 
     private let service = ImageProcessingService()
@@ -120,7 +120,7 @@ public final class CobaltypeMCPServer: Sendable {
                     "`export_platform_pack` (multi-spec social/OG/macOS AppIcon.icns packs), " +
                     "`optimize_image` (multi-objective constraint solver + Pareto + content-aware compression), " +
                     "`audit_quality` (Quality Lab SSIM/PSNR/MSE/heatmap/edge/OCR audits), " +
-                    "`audit_provenance` (AI Forensics metadata + official c2pa-rs verification + watermarks + vDSP clues), " +
+                    "`audit_provenance` (AIGC declarations + metadata + official c2pa-rs verification + OCR + vDSP + manual SynthID link), " +
                     "`inspect_or_extract_animation` (GIF/APNG/WebP frames, Contact Sheet & animation editing), " +
                     "and `run_pipeline` (in-memory multi-step Recipe Engine)."
                 )

@@ -264,7 +264,7 @@ public struct BatchRecipeReport: Equatable, Sendable, Codable {
 
 // MARK: - Unified Workstation Service
 
-/// Single shared disk-level orchestration layer for all v2.0.0 Cobaltype workstation engines.
+/// Single shared disk-level orchestration layer for all v2.1.0 Cobaltype workstation engines.
 /// Used identically by CLI (`cobaltype`), MCP (`cobaltype-mcp`), and GUI (`CobaltypeApp`).
 public struct WorkstationService: Sendable {
     private let redactEngine = PrivacyRedactEngine()

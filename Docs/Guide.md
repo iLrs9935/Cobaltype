@@ -49,10 +49,19 @@ CLI 可在子命令前使用 `--lang`。CLI 和 MCP 进程也可设置环境变�
 ### AUDIT · 审核、动态图与自动化流水线
 9. **动态图逐帧（Frame Inspector）**：原生解析 GIF89a / APNG / Animated WebP 的局部帧偏移、Alpha 混合、Disposal Method 与可变帧时长，提供 LRU 缓存、完整合帧播放/倍速/单帧原分辨率导出/复制、面向 AI Agent 优化的 **Contact Sheet 逐帧总览图**，以及删帧/重排/变速重编码（GIF / APNG）。
 10. **质量实验室（Quality Lab）**：区分数学无损（Bit-Exact）、视觉近无损与有损处理，强制显式分辨率对齐基准，提供 SSIM / PSNR / MSE / 像素差异热力图 / 局部失真热点 / Sobel 边缘保留率 / 色彩与透明偏移 / 位深与广色域检查 / Vision OCR 文字保留率审核。
-11. **AI 来源审核（AI Forensics）**：四层可解释证据体系——Layer A（EXIF/IPTC/XMP/PNG Text/Stable Diffusion/ComfyUI 元数据声明）、Layer B（官方 `c2pa-rs v0.92.5` 密码学签名/哈希绑定/操作历史验证，默认离线）、Layer C（可扩展水印接口：本地可见水印 OCR + 对未开放离线 SDK 的 SynthID 诚实标注 `unavailable`）、Layer D（Accelerate/vDSP 频域统计辅助线索，仅作为辅助线索，不能推断作者身份）。
+11. **AI 来源审核（AI Forensics）**　检查可编辑元数据、C2PA 签名和文件绑定、AIGC 生成与传播声明、可见水印及辅助统计，并提供 SynthID 手动验证入口。
 12. **配方流水线（Recipe Engine）**：带版本号的 JSON 内存级图像处理流水线，单次执行串联多步骤仅在末端编码，支持条件守卫、分支输出、合法性校验、Dry-Run 计划预演、内置 4 套生产配方与批量执行。
 
 ---
+
+## 如何读懂 AI 来源审核
+
+尽量导入平台直接下载的原图。截图、转发或重新压缩后，元数据可能已经丢失。没有发现线索，仍无法确定图片由人创作。
+
+- **文件声明**　按 [GB 45438—2025 附录 E](https://www.xiongan.gov.cn/20250617/99e8309670814bdba91b3bcbfaca4e6c/2025061799e8309670814bdba91b3bcbfaca4e6c_38598ff9004470443c9195f1655adb29a0.pdf#page=17) 读取 AIGC 数据。标签 `1` 表示文件声明属于 AI 生成合成内容，`2` 表示可能，`3` 表示疑似。支持 PNG 文本、[JPEG APP11](https://docs.volcengine.com/docs/jimeng-ai/dream-text-to-image30-interface-documentation?lang=en)、JPEG 注释、XMP、EXIF 用户注释和 TIFF 描述中的相应 JSON。此功能不作合规认证。
+- **生成与传播**　生成服务方和制作编号描述生成环节，传播服务方和传播编号描述分发环节。平台可能只写入编码。钴印会保留未知编码，并提示多条声明之间的差异。模型名、可见的即梦、可灵、豆包等文字均为线索，无法独立确认平台身份。
+- **凭证与水印**　C2PA 使用 `c2pa-rs` 单独验证签名、文件绑定和签发者信任。可编辑声明和可见文字不享有该信任。查看 [Google SynthID](https://deepmind.google/models/synthid/) 时，点击报告底部的链接会打开[官方页面](https://synthid.com/)，由你决定是否向 Google 提交图片。钴印不会传入文件或路径，也不会取回验证结果。启用 C2PA 联机检查不会启用 SynthID 检测。
+- **CLI 和 MCP**　`forensics --json` 与 `audit_provenance` 都返回 `audit.aigc_layer.records`。查看 `label`、`content_producer`、`produce_id`、`content_propagator`、`propagate_id` 与 `source`。报告只记录预留码是否存在。分享报告前请检查编号、提示词和本地路径。`watermark_layer` 中的 `google_synthid_image` 返回 `unavailable`，`manual_verification_url` 仅供手动打开。
 
 ## 构建产物
 
@@ -75,7 +84,7 @@ dist/bin/cobaltype redact screenshot.png --keywords "内部代号,ProjectX" -o c
 
 # 原生智能抠图 / 杂志风精装 / 主体感知裁剪 / 多平台资产包 & AppIcon
 dist/bin/cobaltype cutout product.jpg --bg "#FFFFFF" --trim -o product_white.png --json
-dist/bin/cobaltype studio clean.png --preset editorial_blue_white --chrome macos_window --title "Cobaltype v2.0" -o card.png --json
+dist/bin/cobaltype studio clean.png --preset editorial_blue_white --chrome macos_window --title "Cobaltype v2.1" -o card.png --json
 dist/bin/cobaltype smart-crop photo.jpg --aspect 3:4 --priority faces -o portrait.jpg --json
 dist/bin/cobaltype pack hero.jpg --presets xiaohongshu_3x4,wechat_cover,x_post_16x9,og_image -d ./social --json
 dist/bin/cobaltype pack logo.png --app-icons -d ./icons --json
@@ -110,7 +119,7 @@ dist/bin/cobaltype run --template screenshot_delivery screenshot.png -o delivera
 
 ---
 
-## 运行全量测试套件（41 项测试，适用于 Command Line Tools 环境）
+## 运行全量测试套件（48 项测试，适用于 Command Line Tools 环境）
 
 ```bash
 swift test -c release --disable-xctest --enable-swift-testing \

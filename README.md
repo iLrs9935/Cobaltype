@@ -5,11 +5,11 @@
 <p align="center">钴印是一款原生 Mac 图像工具。压缩照片、遮盖截图中的隐私信息、批量导出不同尺寸，全程可在本机完成。</p>
 
 <p align="center">
-  <strong><a href="https://github.com/iLrs9935/Cobaltype/releases/download/v2.0.0/Cobaltype-2.0.0-macOS-universal.dmg">下载 Mac 版 ↓</a></strong> &nbsp; · &nbsp;
+  <strong><a href="https://github.com/iLrs9935/Cobaltype/releases/download/v2.1.0/Cobaltype-2.1.0-macOS-universal.dmg">下载 Mac 版 ↓</a></strong> &nbsp; · &nbsp;
   <a href="Docs/Gallery.md">界面图集</a> &nbsp; · &nbsp;
-  <a href="https://github.com/iLrs9935/Cobaltype/releases/download/v2.0.0/Cobaltype-2.0.0-CLI-MCP-macOS-universal.zip">CLI + MCP</a> &nbsp; · &nbsp;
-  <a href="https://github.com/iLrs9935/Cobaltype/releases/tag/v2.0.0">v2.0.0</a>
-  <br><sub>macOS 14+ &nbsp; · &nbsp; Apple Silicon &amp; Intel &nbsp; · &nbsp; <a href="https://github.com/iLrs9935/Cobaltype/releases/download/v2.0.0/SHA256SUMS.txt">SHA-256</a></sub>
+  <a href="https://github.com/iLrs9935/Cobaltype/releases/download/v2.1.0/Cobaltype-2.1.0-CLI-MCP-macOS-universal.zip">CLI + MCP</a> &nbsp; · &nbsp;
+  <a href="https://github.com/iLrs9935/Cobaltype/releases/tag/v2.1.0">v2.1.0</a>
+  <br><sub>macOS 14+ &nbsp; · &nbsp; Apple Silicon &amp; Intel &nbsp; · &nbsp; <a href="https://github.com/iLrs9935/Cobaltype/releases/download/v2.1.0/SHA256SUMS.txt">SHA-256</a></sub>
 </p>
 
 打开 DMG，将 Cobaltype 拖入「应用程序」。点击工具栏的地球图标可切换语言。此版本使用临时签名，未经 Apple 公证。macOS 可能会拦截首次启动。
@@ -28,7 +28,7 @@
   </td>
   <td width="50%" valign="top">
     <a href="Docs/Screenshots/provenance.jpg"><img src="Docs/Screenshots/provenance.jpg" alt="AI 来源审核" width="100%"></a>
-    <br><strong>AI 来源审核</strong><br>检查 AI 生成声明、C2PA 签名和签发者信任状态。
+    <br><strong>AI 来源审核</strong><br>分辨生成方与传播方，检查可见水印和 C2PA 签名。
   </td>
 </tr>
 <tr>
@@ -85,6 +85,8 @@
 
 **[全部 12 个模块 · 17 张截图 →](Docs/Gallery.md)**
 
+**AI 来源审核**　可读取 GB 45438—2025 的 AIGC 文件声明，识别即梦、可灵、豆包等平台的文字线索。声明和水印文字都可能被修改。要检查 Google 的隐形水印，请在审核页打开 [SynthID](https://synthid.com/) 并自行选择图片。
+
 ## 命令行与 AI 客户端
 
 应用内置 CLI 和 18 个 MCP 工具。将示例图存到当前目录，就能用下面的命令复现压缩和画质检查。
@@ -93,6 +95,7 @@
 cli=/Applications/Cobaltype.app/Contents/Resources/bin/cobaltype
 "$cli" --lang zh-Hans compress Kingfisher.png -t 200KB -f jpeg -o bird.jpg
 "$cli" --lang zh-Hans quality Kingfisher.png bird.jpg --heatmap diff.png
+"$cli" --lang zh-Hans forensics Kingfisher.png --json
 ```
 
 [MCP JSON](mcp-config.example.json) · [CLI & MCP Reference](AGENTS.md) · [构建与使用指南](Docs/Guide.md) · [功能审计与限制](AUDIT.md)
