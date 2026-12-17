@@ -28,7 +28,7 @@ Open the DMG and drag Cobaltype to Applications. Use the globe in the toolbar to
   </td>
   <td width="50%" valign="top">
     <a href="Screenshots/provenance.jpg"><img src="Screenshots/provenance.jpg" alt="AI & provenance" width="100%"></a>
-    <br><strong>AI & provenance</strong><br>Check producer and distributor claims, visible watermarks and C2PA signatures.
+    <br><strong>AI & provenance</strong><br>Check producer and distributor claims, visible watermarks and C2PA signatures. <a href="#limits-of-ai-provenance-checks">See limitations</a>
   </td>
 </tr>
 <tr>
@@ -85,7 +85,18 @@ Open the DMG and drag Cobaltype to Applications. Use the globe in the toolbar to
 
 **[All 12 modules · 17 screenshots →](Gallery.md)**
 
-**AI & provenance** reads GB 45438—2025 AIGC declarations and looks for visible references to Jimeng, Kling, Doubao and other tools. Both kinds of evidence can be edited. For Google’s invisible watermark, open [SynthID](https://synthid.com/) from the report and select a file yourself.
+## Limits of AI provenance checks
+
+> [!IMPORTANT]
+> **Finding no signs of AI use does not prove human authorship.** Even if the original was clearly marked as AI-generated, Cobaltype may be unable to identify the source of a processed copy.
+
+- **Website compression or format conversion** can strip AIGC declarations and Content Credentials from the file.
+- **Cropping or taking a screenshot** can leave a visible watermark outside the frame. Screenshots can also lose the original file’s provenance metadata.
+- **Editing and re-exporting in professional imaging software** can rewrite metadata or prevent the original C2PA signature from validating.
+
+Use the original file downloaded directly from the platform whenever possible. Cobaltype reads GB 45438—2025 AIGC declarations and looks for visible references to Jimeng, Kling, Doubao and other tools. Both can be edited, so neither alone proves which tool generated the image. Check Google’s invisible watermark manually at [SynthID](https://synthid.com/).
+
+**Provenance works best when people disclose the source in good faith.** It cannot reliably expose every attempt to hide it. The fight to keep information about AI-generated content trustworthy and secure never ends.
 
 ## CLI and MCP
 
